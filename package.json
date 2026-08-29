@@ -1,0 +1,17 @@
+{
+  "name": "sheets-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server that lets an AI assistant read and search a Google Sheet.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "googleapis": "^140.0.1",
+    "zod": "^3.23.8"
+  }
+}
