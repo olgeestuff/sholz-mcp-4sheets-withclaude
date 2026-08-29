@@ -15,17 +15,30 @@ const DEFAULT_SPREADSHEET_ID = process.env.SPREADSHEET_ID || '';
 const ACCESS_TOKEN = process.env.MCP_ACCESS_TOKEN || '';
 
 // ---------- Google Sheets auth ----------
+// Two ways to supply credentials — use whichever is easier on your host:
+//   1. GOOGLE_APPLICATION_CREDENTIALS = path to a mounted key file
+//      (this is what Render's "Secret Files" feature gives you — no
+//      editing or minifying the JSON needed, just paste the file as-is).
+//   2. GOOGLE_SERVICE_ACCOUNT_KEY = the JSON key as a single-line string
+//      (fallback, e.g. for hosts without a secret-file feature).
 function getSheetsClient() {
-  if (!process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+  const scopes = ['https://www.googleapis.com/auth/spreadsheets.readonly'];
+  let auth;
+
+  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    auth = new google.auth.GoogleAuth({
+      keyFile: process.env.GOOGLE_APPLICATION_CREDENTIALS,
+      scopes,
+    });
+  } else if (process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+    const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
+    auth = new google.auth.GoogleAuth({ credentials, scopes });
+  } else {
     throw new Error(
-      'GOOGLE_SERVICE_ACCOUNT_KEY is not set. Paste the full contents of your service account JSON key into this environment variable.'
+      'No credentials found. Set either GOOGLE_APPLICATION_CREDENTIALS (path to a key file) or GOOGLE_SERVICE_ACCOUNT_KEY (the JSON as a string).'
     );
   }
-  const credentials = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_KEY);
-  const auth = new google.auth.GoogleAuth({
-    credentials,
-    scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
-  });
+
   return google.sheets({ version: 'v4', auth });
 }
 
